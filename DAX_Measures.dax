@@ -1,0 +1,246 @@
+// ===================================================
+// MEDIDAS DAX - RG TOLEDANO KPIs
+// Copia estas medidas en Power BI Desktop
+// ===================================================
+
+// ====================
+// 1. PUNTUALIDAD
+// ====================
+
+// Promedio de Puntualidad (usando clasificación existente)
+Puntualidad % = 
+AVERAGE(Puntualidad[Clasificación Puntualidad])
+
+// Puntualidad formateada
+Puntualidad Display = 
+FORMAT([Puntualidad %], "0") & "%"
+
+// Conteo de registros puntuales
+Registros Puntuales = 
+COUNTROWS(FILTER(Puntualidad, Puntualidad[Cumple Puntualidad] = "Sí"))
+
+// Total de registros puntualidad
+Total Registros Puntualidad = 
+COUNTROWS(Puntualidad)
+
+// Tasa de cumplimiento puntualidad
+Tasa Cumplimiento Puntualidad = 
+DIVIDE([Registros Puntuales], [Total Registros Puntualidad], 0)
+
+
+// ====================
+// 2. EFECTIVIDAD COMERCIAL
+// ====================
+
+// Fórmula: (Entregas Completadas - Fallas Comerciales) / Entregas Programadas
+Efectividad Comercial = 
+DIVIDE(
+    SUM(Operativa_Ruta[Entregas Completadas]) - SUM(Operativa_Ruta[Fallas Comerciales]),
+    SUM(Operativa_Ruta[Entregas Programadas]),
+    0
+)
+
+// Formato porcentaje
+Efectividad Comercial % = 
+FORMAT([Efectividad Comercial], "0.0%")
+
+// Total Entregas Programadas
+Total Entregas Programadas = 
+SUM(Operativa_Ruta[Entregas Programadas])
+
+// Total Entregas Completadas
+Total Entregas Completadas = 
+SUM(Operativa_Ruta[Entregas Completadas])
+
+// Total Fallas Comerciales
+Total Fallas Comerciales = 
+SUM(Operativa_Ruta[Fallas Comerciales])
+
+
+// ====================
+// 3. EFECTIVIDAD OPERATIVA
+// ====================
+
+// Fórmula: (Entregas Completadas - Fallas PTL) / Entregas Programadas
+Efectividad Operativa = 
+DIVIDE(
+    SUM(Operativa_Ruta[Entregas Completadas]) - SUM(Operativa_Ruta[Fallas PTL]),
+    SUM(Operativa_Ruta[Entregas Programadas]),
+    0
+)
+
+// Formato porcentaje
+Efectividad Operativa % = 
+FORMAT([Efectividad Operativa], "0.0%")
+
+// Total Fallas PTL
+Total Fallas PTL = 
+SUM(Operativa_Ruta[Fallas PTL])
+
+// Efectividad Global (promedio de ambas)
+Efectividad Global = 
+DIVIDE(
+    SUM(Operativa_Ruta[Entregas Completadas]),
+    SUM(Operativa_Ruta[Entregas Programadas]),
+    0
+)
+
+
+// ====================
+// 4. MERMA
+// ====================
+
+// Promedio de merma
+Merma Promedio % = 
+AVERAGE(Merma[% Merma])
+
+// Merma formateada
+Merma Display = 
+FORMAT([Merma Promedio %], "0.00%")
+
+// Total Kg Cargados
+Total Kg Cargados = 
+SUM(Merma[Kg Cargados])
+
+// Total Kg Devueltos (Merma)
+Total Kg Devueltos = 
+SUM(Merma[Kg Devueltos])
+
+// Merma calculada
+Merma Calculada % = 
+DIVIDE([Total Kg Devueltos], [Total Kg Cargados], 0)
+
+// Conteo de Observaciones Merma
+Observaciones Merma = 
+COUNTROWS(
+    FILTER(Merma, NOT(ISBLANK(Merma[Observación Merma])))
+)
+
+
+// ====================
+// 5. CANASTAS
+// ====================
+
+// Saldo Total de Cajas
+Canastas Saldo Total = 
+SUM(Canastas[Saldo de Cajas])
+
+// Cajas Entregadas
+Canastas Entregadas = 
+SUM(Canastas[Cajas Agrícolas Entregadas])
+
+// Cajas Devueltas
+Canastas Devueltas = 
+SUM(Canastas[Cajas Agrícolas Devueltas])
+
+// Tasa de Devolución de Canastas
+Canastas Tasa Devolucion = 
+DIVIDE([Canastas Devueltas], [Canastas Entregadas], 0)
+
+// Conteo de Observaciones Canastas
+Observaciones Canastas = 
+COUNTROWS(
+    FILTER(Canastas, NOT(ISBLANK(Canastas[Observación CA])))
+)
+
+
+// ====================
+// 6. INCIDENCIAS
+// ====================
+
+// Total Incidencias desde Operativa_Ruta
+Total Incidencias Operativa = 
+COUNTROWS(
+    FILTER(Operativa_Ruta, Operativa_Ruta[Incidencias] = "SI")
+)
+
+// Total Incidencias desde tabla detalle
+Total Incidencias Detalle = 
+COUNTROWS(Incidencias_Tripulacion)
+
+// Incidencias por Gravedad Alta
+Incidencias Graves = 
+COUNTROWS(
+    FILTER(Incidencias_Tripulacion, 
+        Incidencias_Tripulacion[Gravedad] = "Alta" || 
+        Incidencias_Tripulacion[Gravedad] = "ALTA" ||
+        Incidencias_Tripulacion[Gravedad] = "Grave"
+    )
+)
+
+
+// ====================
+// MÉTRICAS DE VARIACIÓN
+// ====================
+
+// Variación Puntualidad vs mes anterior
+Puntualidad Variacion = 
+VAR PuntualidadActual = [Puntualidad %]
+VAR PuntualidadAnterior = CALCULATE([Puntualidad %], PREVIOUSMONTH(Calendario[Fecha]))
+RETURN
+    PuntualidadActual - PuntualidadAnterior
+
+// Variación Efectividad Comercial
+Efect Comercial Variacion = 
+VAR Actual = [Efectividad Comercial]
+VAR Anterior = CALCULATE([Efectividad Comercial], PREVIOUSMONTH(Calendario[Fecha]))
+RETURN
+    Actual - Anterior
+
+
+// ====================
+// INDICADORES VISUALES (para formato condicional)
+// ====================
+
+// Semáforo Puntualidad
+Semaforo Puntualidad = 
+SWITCH(
+    TRUE(),
+    [Puntualidad %] >= 90, "🟢",
+    [Puntualidad %] >= 80, "🟡",
+    "🔴"
+)
+
+// Semáforo Efectividad Comercial
+Semaforo Efect Comercial = 
+SWITCH(
+    TRUE(),
+    [Efectividad Comercial] >= 0.95, "🟢",
+    [Efectividad Comercial] >= 0.85, "🟡",
+    "🔴"
+)
+
+// Semáforo Efectividad Operativa
+Semaforo Efect Operativa = 
+SWITCH(
+    TRUE(),
+    [Efectividad Operativa] >= 0.98, "🟢",
+    [Efectividad Operativa] >= 0.95, "🟡",
+    "🔴"
+)
+
+// Semáforo Merma
+Semaforo Merma = 
+SWITCH(
+    TRUE(),
+    [Merma Promedio %] <= 0.02, "🟢",
+    [Merma Promedio %] <= 0.05, "🟡",
+    "🔴"
+)
+
+
+// ====================
+// TABLA CALENDARIO (DAX alternativo)
+// ====================
+
+// Si prefieres crear calendario via DAX en lugar de Power Query:
+Calendario = 
+ADDCOLUMNS(
+    CALENDAR(DATE(2024,1,1), DATE(2025,12,31)),
+    "Año", YEAR([Date]),
+    "Mes", FORMAT([Date], "MMMM"),
+    "MesNum", MONTH([Date]),
+    "Semana", WEEKNUM([Date]),
+    "Quincena", IF(DAY([Date]) <= 15, "Q1", "Q2"),
+    "DiaSemana", FORMAT([Date], "DDDD")
+)

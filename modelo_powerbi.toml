@@ -1,0 +1,65 @@
+# Modelo Power BI - RG Toledano KPIs
+# Generado automáticamente desde Excel
+
+name = "RG_Toledano_KPIs"
+
+[tables.Calendario]
+name = "Calendario"
+isDateTable = true
+source = "datos_powerbi/Calendario.csv"
+
+[tables.Puntualidad]
+name = "Puntualidad"
+source = "datos_powerbi/Puntualidad.csv"
+
+[tables.Operativa_Ruta]
+name = "Operativa_Ruta"
+source = "datos_powerbi/Operativa_Ruta.csv"
+
+[tables.Merma]
+name = "Merma"
+source = "datos_powerbi/Merma.csv"
+
+[tables.Canastas]
+name = "Canastas"
+source = "datos_powerbi/Canastas.csv"
+
+[tables.Incidencias]
+name = "Incidencias"
+source = "datos_powerbi/Incidencias.csv"
+
+# Relaciones
+[relationships.Rel_Puntualidad_Calendario]
+fromTable = "Puntualidad"
+fromColumn = "Fecha"
+toTable = "Calendario"
+toColumn = "Fecha"
+cardinality = "manyToOne"
+
+[relationships.Rel_Operativa_Calendario]
+fromTable = "Operativa_Ruta"
+fromColumn = "Fecha"
+toTable = "Calendario"
+toColumn = "Fecha"
+cardinality = "manyToOne"
+
+[relationships.Rel_Merma_Calendario]
+fromTable = "Merma"
+fromColumn = "Fecha"
+toTable = "Calendario"
+toColumn = "Fecha"
+cardinality = "manyToOne"
+
+[relationships.Rel_Canastas_Calendario]
+fromTable = "Canastas"
+fromColumn = "Fecha"
+toTable = "Calendario"
+toColumn = "Fecha"
+cardinality = "manyToOne"
+
+[relationships.Rel_Incidencias_Calendario]
+fromTable = "Incidencias"
+fromColumn = "Fecha"
+toTable = "Calendario"
+toColumn = "Fecha"
+cardinality = "manyToOne"

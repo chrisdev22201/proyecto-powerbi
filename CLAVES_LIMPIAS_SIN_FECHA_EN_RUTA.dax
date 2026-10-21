@@ -1,0 +1,312 @@
+// ===================================================
+// COLUMNAS CLAVE LIMPIAS - Sin fecha en la ruta
+// Elimina el formato "01/01/" que aparece en medio
+// Formato final: YYYY-MM-DD_Ruta
+// Ejemplo: 2026-12-15_8053-1 (en lugar de 2026-12-15_01/01/8053)
+// ===================================================
+
+// ===================================================
+// TABLA: Canastas
+// (Limpia Clave5 que tiene formato 2026-12-15_01/01/8053)
+// ===================================================
+
+Clave = 
+VAR FechaTexto = IF(
+    ISBLANK('Canastas'[Fecha]), 
+    "", 
+    FORMAT('Canastas'[Fecha], "YYYY-MM-DD")
+)
+VAR RutaCompleta = IF(
+    ISBLANK('Canastas'[Ruta]), 
+    "", 
+    TRIM('Canastas'[Ruta])
+)
+VAR RutaLimpia = 
+    IF(
+        RutaCompleta = "",
+        "",
+        // Si la ruta contiene "/", extraer solo la parte después de la última "/"
+        IF(
+            CONTAINSSTRING(RutaCompleta, "/"),
+            RIGHT(RutaCompleta, LEN(RutaCompleta) - FIND("/", RutaCompleta, LEN(RutaCompleta) - LEN(SUBSTITUTE(RutaCompleta, "/", "")))),
+            RutaCompleta
+        )
+    )
+RETURN
+IF(
+    FechaTexto = "" || RutaLimpia = "",
+    BLANK(),
+    FechaTexto & "_" & RutaLimpia
+)
+
+// Versión alternativa más robusta (extrae solo números y guiones)
+Clave = 
+VAR FechaTexto = IF(
+    ISBLANK('Canastas'[Fecha]), 
+    "", 
+    FORMAT('Canastas'[Fecha], "YYYY-MM-DD")
+)
+VAR RutaCompleta = IF(
+    ISBLANK('Canastas'[Ruta]), 
+    "", 
+    TRIM('Canastas'[Ruta])
+)
+VAR RutaLimpia = 
+    IF(
+        RutaCompleta = "",
+        "",
+        // Extraer solo la parte después de la última "/" o usar toda la ruta si no hay "/"
+        VAR UltimaBarra = FIND("/", SUBSTITUTE(RutaCompleta, "/", "|", LEN(RutaCompleta) - LEN(SUBSTITUTE(RutaCompleta, "/", "")) - 1))
+        RETURN
+        IF(
+            UltimaBarra > 0,
+            RIGHT(RutaCompleta, LEN(RutaCompleta) - UltimaBarra),
+            RutaCompleta
+        )
+    )
+RETURN
+IF(
+    FechaTexto = "" || RutaLimpia = "",
+    BLANK(),
+    FechaTexto & "_" & RutaLimpia
+)
+
+// Versión más simple (recomendada): Extrae solo después de la última "/"
+Clave = 
+VAR FechaTexto = IF(
+    ISBLANK('Canastas'[Fecha]), 
+    "", 
+    FORMAT('Canastas'[Fecha], "YYYY-MM-DD")
+)
+VAR RutaCompleta = IF(
+    ISBLANK('Canastas'[Ruta]), 
+    "", 
+    TRIM('Canastas'[Ruta])
+)
+VAR RutaLimpia = 
+    IF(
+        RutaCompleta = "",
+        "",
+        // Si contiene "/", tomar solo la parte después de la última "/"
+        IF(
+            CONTAINSSTRING(RutaCompleta, "/"),
+            RIGHT(
+                RutaCompleta, 
+                LEN(RutaCompleta) - 
+                FIND("|", SUBSTITUTE(RutaCompleta, "/", "|", LEN(RutaCompleta) - LEN(SUBSTITUTE(RutaCompleta, "/", ""))))
+            ),
+            RutaCompleta
+        )
+    )
+RETURN
+IF(
+    FechaTexto = "" || RutaLimpia = "",
+    BLANK(),
+    FechaTexto & "_" & RutaLimpia
+)
+
+// ===================================================
+// VERSIÓN FINAL RECOMENDADA (Más simple y confiable)
+// ===================================================
+
+// TABLA: Canastas
+Clave = 
+VAR FechaTexto = IF(
+    ISBLANK('Canastas'[Fecha]), 
+    "", 
+    FORMAT('Canastas'[Fecha], "YYYY-MM-DD")
+)
+VAR RutaCompleta = IF(
+    ISBLANK('Canastas'[Ruta]), 
+    "", 
+    TRIM('Canastas'[Ruta])
+)
+VAR RutaLimpia = 
+    IF(
+        RutaCompleta = "",
+        "",
+        // Extraer solo después de la última barra "/"
+        VAR PosicionUltimaBarra = SEARCH("/", RutaCompleta, 1, 0, SEARCH_MODE_BACKWARD)
+        RETURN
+        IF(
+            PosicionUltimaBarra > 0,
+            RIGHT(RutaCompleta, LEN(RutaCompleta) - PosicionUltimaBarra),
+            RutaCompleta
+        )
+    )
+RETURN
+IF(
+    FechaTexto = "" || RutaLimpia = "",
+    BLANK(),
+    FechaTexto & "_" & RutaLimpia
+)
+
+// ===================================================
+// TABLA: Bitacora-Operativa
+// ===================================================
+
+Clave = 
+VAR FechaTexto = IF(
+    ISBLANK('Bitacora-Operativa'[Fecha]), 
+    "", 
+    FORMAT('Bitacora-Operativa'[Fecha], "YYYY-MM-DD")
+)
+VAR RutaCompleta = IF(
+    ISBLANK('Bitacora-Operativa'[Ruta]), 
+    "", 
+    TRIM('Bitacora-Operativa'[Ruta])
+)
+VAR RutaLimpia = 
+    IF(
+        RutaCompleta = "",
+        "",
+        VAR PosicionUltimaBarra = SEARCH("/", RutaCompleta, 1, 0, SEARCH_MODE_BACKWARD)
+        RETURN
+        IF(
+            PosicionUltimaBarra > 0,
+            RIGHT(RutaCompleta, LEN(RutaCompleta) - PosicionUltimaBarra),
+            RutaCompleta
+        )
+    )
+RETURN
+IF(
+    FechaTexto = "" || RutaLimpia = "",
+    BLANK(),
+    FechaTexto & "_" & RutaLimpia
+)
+
+// ===================================================
+// TABLA: DimFechaRuta
+// ===================================================
+
+Clave = 
+VAR FechaTexto = IF(
+    ISBLANK('DimFechaRuta'[Fecha]), 
+    "", 
+    FORMAT('DimFechaRuta'[Fecha], "YYYY-MM-DD")
+)
+VAR RutaCompleta = IF(
+    ISBLANK('DimFechaRuta'[Ruta]), 
+    "", 
+    TRIM('DimFechaRuta'[Ruta])
+)
+VAR RutaLimpia = 
+    IF(
+        RutaCompleta = "",
+        "",
+        VAR PosicionUltimaBarra = SEARCH("/", RutaCompleta, 1, 0, SEARCH_MODE_BACKWARD)
+        RETURN
+        IF(
+            PosicionUltimaBarra > 0,
+            RIGHT(RutaCompleta, LEN(RutaCompleta) - PosicionUltimaBarra),
+            RutaCompleta
+        )
+    )
+RETURN
+IF(
+    FechaTexto = "" || RutaLimpia = "",
+    BLANK(),
+    FechaTexto & "_" & RutaLimpia
+)
+
+// ===================================================
+// TABLA: Merma
+// ===================================================
+
+Clave = 
+VAR FechaTexto = IF(
+    ISBLANK('Merma'[Fecha]), 
+    "", 
+    FORMAT('Merma'[Fecha], "YYYY-MM-DD")
+)
+VAR RutaCompleta = IF(
+    ISBLANK('Merma'[Ruta]), 
+    "", 
+    TRIM('Merma'[Ruta])
+)
+VAR RutaLimpia = 
+    IF(
+        RutaCompleta = "",
+        "",
+        VAR PosicionUltimaBarra = SEARCH("/", RutaCompleta, 1, 0, SEARCH_MODE_BACKWARD)
+        RETURN
+        IF(
+            PosicionUltimaBarra > 0,
+            RIGHT(RutaCompleta, LEN(RutaCompleta) - PosicionUltimaBarra),
+            RutaCompleta
+        )
+    )
+RETURN
+IF(
+    FechaTexto = "" || RutaLimpia = "",
+    BLANK(),
+    FechaTexto & "_" & RutaLimpia
+)
+
+// ===================================================
+// TABLA: Operativa-Ruta
+// ===================================================
+
+Clave = 
+VAR FechaTexto = IF(
+    ISBLANK('Operativa-Ruta'[Fecha]), 
+    "", 
+    FORMAT('Operativa-Ruta'[Fecha], "YYYY-MM-DD")
+)
+VAR RutaCompleta = IF(
+    ISBLANK('Operativa-Ruta'[Ruta]), 
+    "", 
+    TRIM('Operativa-Ruta'[Ruta])
+)
+VAR RutaLimpia = 
+    IF(
+        RutaCompleta = "",
+        "",
+        VAR PosicionUltimaBarra = SEARCH("/", RutaCompleta, 1, 0, SEARCH_MODE_BACKWARD)
+        RETURN
+        IF(
+            PosicionUltimaBarra > 0,
+            RIGHT(RutaCompleta, LEN(RutaCompleta) - PosicionUltimaBarra),
+            RutaCompleta
+        )
+    )
+RETURN
+IF(
+    FechaTexto = "" || RutaLimpia = "",
+    BLANK(),
+    FechaTexto & "_" & RutaLimpia
+)
+
+// ===================================================
+// TABLA: Puntualidad-Tripulación
+// ===================================================
+
+Clave = 
+VAR FechaTexto = IF(
+    ISBLANK('Puntualidad-Tripulación'[Fecha]), 
+    "", 
+    FORMAT('Puntualidad-Tripulación'[Fecha], "YYYY-MM-DD")
+)
+VAR RutaCompleta = IF(
+    ISBLANK('Puntualidad-Tripulación'[Ruta]), 
+    "", 
+    TRIM('Puntualidad-Tripulación'[Ruta])
+)
+VAR RutaLimpia = 
+    IF(
+        RutaCompleta = "",
+        "",
+        VAR PosicionUltimaBarra = SEARCH("/", RutaCompleta, 1, 0, SEARCH_MODE_BACKWARD)
+        RETURN
+        IF(
+            PosicionUltimaBarra > 0,
+            RIGHT(RutaCompleta, LEN(RutaCompleta) - PosicionUltimaBarra),
+            RutaCompleta
+        )
+    )
+RETURN
+IF(
+    FechaTexto = "" || RutaLimpia = "",
+    BLANK(),
+    FechaTexto & "_" & RutaLimpia
+)

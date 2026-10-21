@@ -1,0 +1,72 @@
+// ===================================================
+// COLUMNAS CALCULADAS PARA RELACIONES
+// ===================================================
+
+// ===================================================
+// TABLA: Canastas
+// ===================================================
+
+// Clave compuesta: Fecha + Ruta + Turno (para relación única)
+// Solo usar si la combinación es única en los datos
+Clave_Canastas = 
+VAR FechaTexto = IF(ISBLANK('Canastas'[Fecha]), "", FORMAT('Canastas'[Fecha], "YYYY-MM-DD"))
+VAR RutaTexto = IF(ISBLANK('Canastas'[Ruta]), "", 'Canastas'[Ruta])
+VAR TurnoTexto = IF(ISBLANK('Canastas'[Turno]), "", FORMAT('Canastas'[Turno], "0"))
+RETURN
+FechaTexto & "_" & RutaTexto & "_" & TurnoTexto
+
+// Clave simple: Fecha + Ruta (puede tener duplicados)
+Clave_Fecha_Ruta = 
+VAR FechaTexto = IF(ISBLANK('Canastas'[Fecha]), "", FORMAT('Canastas'[Fecha], "YYYY-MM-DD"))
+VAR RutaTexto = IF(ISBLANK('Canastas'[Ruta]), "", 'Canastas'[Ruta])
+RETURN
+FechaTexto & "_" & RutaTexto
+
+// ===================================================
+// TABLA: Operativa_Ruta
+// ===================================================
+
+// Clave compuesta para Operativa_Ruta
+Clave_Operativa = 
+VAR FechaTexto = IF(ISBLANK('Operativa_Ruta'[Fecha]), "", FORMAT('Operativa_Ruta'[Fecha], "YYYY-MM-DD"))
+VAR RutaTexto = IF(ISBLANK('Operativa_Ruta'[Ruta]), "", 'Operativa_Ruta'[Ruta])
+VAR TurnoTexto = IF(ISBLANK('Operativa_Ruta'[Turno]), "", FORMAT('Operativa_Ruta'[Turno], "0"))
+RETURN
+FechaTexto & "_" & RutaTexto & "_" & TurnoTexto
+
+// ===================================================
+// TABLA: Merma
+// ===================================================
+
+Clave_Merma = 
+VAR FechaTexto = IF(ISBLANK('Merma'[Fecha]), "", FORMAT('Merma'[Fecha], "YYYY-MM-DD"))
+VAR RutaTexto = IF(ISBLANK('Merma'[Ruta]), "", 'Merma'[Ruta])
+VAR TurnoTexto = IF(ISBLANK('Merma'[Turno]), "", FORMAT('Merma'[Turno], "0"))
+RETURN
+FechaTexto & "_" & RutaTexto & "_" & TurnoTexto
+
+// ===================================================
+// TABLA: Puntualidad
+// ===================================================
+
+Clave_Puntualidad = 
+VAR FechaTexto = IF(ISBLANK('Puntualidad'[Fecha]), "", FORMAT('Puntualidad'[Fecha], "YYYY-MM-DD"))
+VAR RutaTexto = IF(ISBLANK('Puntualidad'[Ruta]), "", 'Puntualidad'[Ruta])
+VAR TurnoTexto = IF(ISBLANK('Puntualidad'[Turno]), "", FORMAT('Puntualidad'[Turno], "0"))
+RETURN
+FechaTexto & "_" & RutaTexto & "_" & TurnoTexto
+
+// ===================================================
+// MEDIDAS PARA VERIFICAR DUPLICADOS
+// ===================================================
+
+// Contar duplicados en Canastas
+Duplicados_Canastas = 
+VAR ClaveActual = 'Canastas'[Clave_Canastas]
+RETURN
+COUNTROWS(
+    FILTER(
+        ALL('Canastas'),
+        'Canastas'[Clave_Canastas] = ClaveActual
+    )
+) - 1  // -1 porque cuenta la fila actual también

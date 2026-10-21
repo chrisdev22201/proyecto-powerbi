@@ -1,0 +1,86 @@
+// ===================================================
+// MEDIDAS DAX PARA PUNTUALIDAD - CORREGIDAS
+// Tabla: Operativa_Ruta
+// ===================================================
+
+// Función auxiliar para convertir texto de hora a fracción decimal
+// Formato esperado: "HH:MM" o "H:MM"
+Hora_a_Decimal = 
+VAR HoraTexto = [Hora Salida Real]
+RETURN
+IF(
+    ISBLANK(HoraTexto),
+    BLANK(),
+    VAR Partes = SUBSTITUTE(HoraTexto, ":", "|")
+    VAR Hora = VALUE(LEFT(Partes, SEARCH("|", Partes) - 1))
+    VAR Minuto = VALUE(RIGHT(Partes, LEN(Partes) - SEARCH("|", Partes)))
+    RETURN
+    (Hora + Minuto/60) / 24
+)
+
+// Medida corregida: % Puntualidad Salida
+% Puntualidad Salida = 
+VAR HoraTexto = TRIM([Hora Salida Real])
+RETURN
+IF(
+    ISBLANK(HoraTexto) || HoraTexto = "",
+    BLANK(),
+    VAR PosicionDosPuntos = SEARCH(":", HoraTexto, 1, BLANK())
+    VAR Hora = VALUE(LEFT(HoraTexto, PosicionDosPuntos - 1))
+    VAR Minuto = VALUE(MID(HoraTexto, PosicionDosPuntos + 1, 2))
+    VAR HoraDecimal = (Hora + Minuto/60) / 24
+    RETURN
+    DIVIDE(
+        IF(
+            HoraDecimal <= 0.229167, 100,  // 5:30 AM o antes = 100%
+            IF(HoraDecimal <= 0.25, 90, 10)  // 6:00 AM o antes = 90%, después = 10%
+        ),
+        100
+    )
+)
+
+// Versión alternativa más robusta (maneja diferentes formatos)
+% Puntualidad Salida V2 = 
+VAR HoraTexto = TRIM([Hora Salida Real])
+RETURN
+IF(
+    ISBLANK(HoraTexto) || HoraTexto = "",
+    BLANK(),
+    VAR PosicionDosPuntos = SEARCH(":", HoraTexto, 1, BLANK())
+    VAR Hora = VALUE(LEFT(HoraTexto, PosicionDosPuntos - 1))
+    VAR Minuto = VALUE(MID(HoraTexto, PosicionDosPuntos + 1, 2))
+    VAR HoraDecimal = (Hora + Minuto/60) / 24
+    RETURN
+    DIVIDE(
+        IF(
+            HoraDecimal <= 0.229167, 100,  // 5:30 AM o antes = 100%
+            IF(HoraDecimal <= 0.25, 90, 10)  // 6:00 AM o antes = 90%, después = 10%
+        ),
+        100
+    )
+)
+
+// Medida para Puntualidad Llegada (similar)
+% Puntualidad Llegada = 
+VAR HoraTexto = TRIM([Hora Llegada Real])
+RETURN
+IF(
+    ISBLANK(HoraTexto) || HoraTexto = "",
+    BLANK(),
+    VAR PosicionDosPuntos = SEARCH(":", HoraTexto, 1, BLANK())
+    VAR Hora = VALUE(LEFT(HoraTexto, PosicionDosPuntos - 1))
+    VAR Minuto = VALUE(MID(HoraTexto, PosicionDosPuntos + 1, 2))
+    VAR HoraDecimal = (Hora + Minuto/60) / 24
+    RETURN
+    DIVIDE(
+        IF(
+            HoraDecimal <= 0.208333, 100,  // 5:00 AM o antes = 100%
+            IF(HoraDecimal <= 0.229167, 90, 10)  // 5:30 AM o antes = 90%, después = 10%
+        ),
+        100
+    )
+)
+
+// Medida promedio de puntualidad
+Puntualidad Promedio = 
+AVERAGE([% Puntualidad Salida])

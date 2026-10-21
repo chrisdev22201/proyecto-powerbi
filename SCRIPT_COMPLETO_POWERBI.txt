@@ -1,0 +1,35 @@
+# ===================================================
+# SCRIPT COMPLETO PARA POWER BI DESKTOP
+# Copia y ejecuta estos pasos en Power BI
+# ===================================================
+
+## PASO 1: CARGAR DATOS
+1. Abre Power BI Desktop
+2. Inicio → Obtener datos → Texto/CSV
+3. Navega a: datos_powerbi/
+4. Carga estos archivos EN ORDEN:
+   - Calendario.csv (PRIMERO)
+   - Puntualidad.csv
+   - Operativa_Ruta.csv
+   - Merma.csv
+   - Canastas.csv
+   - Incidencias.csv
+
+## PASO 2: CREAR COLUMNAS CLAVE
+Para cada tabla (Puntualidad, Operativa_Ruta, Merma, Canastas, Incidencias):
+
+1. Selecciona la tabla
+2. Click derecho → Nueva columna
+3. Nombre: Clave
+4. Fórmula: (ver archivo COLUMNAS_CLAVE_UNIFICADAS.dax)
+
+## PASO 3: CREAR RELACIONES
+1. Vista de modelo
+2. Arrastra cada tabla[Fecha] → Calendario[Fecha]
+3. Click derecho en Calendario → Marcar como tabla de fechas
+
+## PASO 4: CREAR MEDIDAS
+Copia las medidas del archivo TODAS_LAS_MEDIDAS_POR_TABLA.dax
+
+## PASO 5: GUARDAR
+Archivo → Guardar como → TOLEDANO_COMPLETO.pbix

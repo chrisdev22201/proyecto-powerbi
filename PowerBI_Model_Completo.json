@@ -1,0 +1,208 @@
+{
+  "name": "RG_Toledano_KPIs_Completo",
+  "tables": [
+    {
+      "name": "Puntualidad",
+      "source": "datos_powerbi/Puntualidad.csv",
+      "columns": [
+        "Fecha",
+        "Año",
+        "Mes",
+        "Semana",
+        "Quincena",
+        "Coordinador",
+        "Turno",
+        "Ruta",
+        "Chofer",
+        "Ayudante",
+        "Hora Programada Llegada",
+        "Hora Llegada Real",
+        "Min Retraso Llegada",
+        "Clasificación Puntualidad",
+        "Cumple Puntualidad",
+        "Hora Programada Salida",
+        "Hora Salida Real",
+        "Min Retraso Salida",
+        "Causa Retraso Salida",
+        "Observaciones"
+      ],
+      "rowCount": 252
+    },
+    {
+      "name": "Incidencias",
+      "source": "datos_powerbi/Incidencias.csv",
+      "columns": [
+        "Fecha",
+        "Año",
+        "Mes",
+        "Semana",
+        "Quincena",
+        "Coordinador",
+        "Turno",
+        "Ruta",
+        "Chofer",
+        "Categoría",
+        "Descripción",
+        "Gravedad",
+        "Evidencia",
+        "Acción Correctiva",
+        "Responsable-Reporte",
+        "Observación"
+      ],
+      "rowCount": 1
+    },
+    {
+      "name": "Operativa_Ruta",
+      "source": "datos_powerbi/Operativa_Ruta.csv",
+      "columns": [
+        "Fecha",
+        "Año",
+        "Mes",
+        "Semana",
+        "Quincena",
+        "Coordinador",
+        "Turno",
+        "Ruta",
+        "Chofer",
+        "Ayudante",
+        "Hora Programada Salida",
+        "Hora Salida Real",
+        "Min Retraso Salida",
+        "Causa Retraso Salida",
+        "Entregas Programadas",
+        "Entregas Completadas",
+        "Fallas Totales",
+        "Fallas PTL",
+        "Fallas Comerciales",
+        "% Efectividad Global",
+        "% Efectividad Operativa PTL",
+        "% Efectividad Comercial",
+        "Observación CP",
+        "Incidencias"
+      ],
+      "rowCount": 150
+    },
+    {
+      "name": "Canastas",
+      "source": "datos_powerbi/Canastas.csv",
+      "columns": [
+        "Fecha",
+        "Año",
+        "Mes",
+        "Semana",
+        "Quincena",
+        "Coordinador",
+        "Turno",
+        "Ruta",
+        "Chofer",
+        "Ayudante",
+        "Cajas Agrícolas Entregadas",
+        "Cajas Agrícolas Devueltas",
+        "Saldo de Cajas",
+        "Observación CA",
+        "Cajas de Postura Entregadas",
+        "Cajas de Postura Devueltas",
+        "Saldo de Cajas2",
+        "Observación CP",
+        "Incidencias"
+      ],
+      "rowCount": 46
+    },
+    {
+      "name": "Merma",
+      "source": "datos_powerbi/Merma.csv",
+      "columns": [
+        "Fecha",
+        "Año",
+        "Mes",
+        "Semana",
+        "Quincena",
+        "Coordinador",
+        "Turno",
+        "Ruta",
+        "Chofer",
+        "Ayudante",
+        "Kg Cargados",
+        "Kg Devueltos",
+        "% Merma",
+        "Observación Merma",
+        "Incidencias"
+      ],
+      "rowCount": 105
+    },
+    {
+      "name": "Calendario",
+      "source": "datos_powerbi/Calendario.csv",
+      "columns": [
+        "Fecha",
+        "Año",
+        "Mes",
+        "MesNum",
+        "Semana",
+        "Quincena",
+        "DiaSemana"
+      ],
+      "rowCount": 731
+    },
+    {
+      "name": "Calendario",
+      "source": "datos_powerbi/Calendario.csv",
+      "isDateTable": true
+    }
+  ],
+  "relationships": [
+    {
+      "from": "Puntualidad.Fecha",
+      "to": "Calendario.Fecha",
+      "cardinality": "manyToOne"
+    },
+    {
+      "from": "Incidencias.Fecha",
+      "to": "Calendario.Fecha",
+      "cardinality": "manyToOne"
+    },
+    {
+      "from": "Operativa_Ruta.Fecha",
+      "to": "Calendario.Fecha",
+      "cardinality": "manyToOne"
+    },
+    {
+      "from": "Canastas.Fecha",
+      "to": "Calendario.Fecha",
+      "cardinality": "manyToOne"
+    },
+    {
+      "from": "Merma.Fecha",
+      "to": "Calendario.Fecha",
+      "cardinality": "manyToOne"
+    }
+  ],
+  "calculatedColumns": [
+    {
+      "table": "Puntualidad",
+      "name": "Clave",
+      "formula": "VAR FechaTexto = IF(ISBLANK('Puntualidad'[Fecha]), \"\", FORMAT('Puntualidad'[Fecha], \"YYYY-MM-DD\"))\nVAR RutaTexto = IF(ISBLANK('Puntualidad'[Ruta]), \"\", TRIM('Puntualidad'[Ruta]))\nRETURN IF(FechaTexto = \"\" || RutaTexto = \"\", BLANK(), FechaTexto & \"_\" & RutaTexto)"
+    },
+    {
+      "table": "Incidencias",
+      "name": "Clave",
+      "formula": "VAR FechaTexto = IF(ISBLANK('Incidencias'[Fecha]), \"\", FORMAT('Incidencias'[Fecha], \"YYYY-MM-DD\"))\nVAR RutaTexto = IF(ISBLANK('Incidencias'[Ruta]), \"\", TRIM('Incidencias'[Ruta]))\nRETURN IF(FechaTexto = \"\" || RutaTexto = \"\", BLANK(), FechaTexto & \"_\" & RutaTexto)"
+    },
+    {
+      "table": "Operativa_Ruta",
+      "name": "Clave",
+      "formula": "VAR FechaTexto = IF(ISBLANK('Operativa_Ruta'[Fecha]), \"\", FORMAT('Operativa_Ruta'[Fecha], \"YYYY-MM-DD\"))\nVAR RutaTexto = IF(ISBLANK('Operativa_Ruta'[Ruta]), \"\", TRIM('Operativa_Ruta'[Ruta]))\nRETURN IF(FechaTexto = \"\" || RutaTexto = \"\", BLANK(), FechaTexto & \"_\" & RutaTexto)"
+    },
+    {
+      "table": "Canastas",
+      "name": "Clave",
+      "formula": "VAR FechaTexto = IF(ISBLANK('Canastas'[Fecha]), \"\", FORMAT('Canastas'[Fecha], \"YYYY-MM-DD\"))\nVAR RutaTexto = IF(ISBLANK('Canastas'[Ruta]), \"\", TRIM('Canastas'[Ruta]))\nRETURN IF(FechaTexto = \"\" || RutaTexto = \"\", BLANK(), FechaTexto & \"_\" & RutaTexto)"
+    },
+    {
+      "table": "Merma",
+      "name": "Clave",
+      "formula": "VAR FechaTexto = IF(ISBLANK('Merma'[Fecha]), \"\", FORMAT('Merma'[Fecha], \"YYYY-MM-DD\"))\nVAR RutaTexto = IF(ISBLANK('Merma'[Ruta]), \"\", TRIM('Merma'[Ruta]))\nRETURN IF(FechaTexto = \"\" || RutaTexto = \"\", BLANK(), FechaTexto & \"_\" & RutaTexto)"
+    }
+  ],
+  "measures": []
+}

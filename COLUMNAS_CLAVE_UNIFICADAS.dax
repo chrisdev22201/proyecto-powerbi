@@ -1,0 +1,140 @@
+// ===================================================
+// COLUMNAS CALCULADAS: CLAVE UNIFICADA
+// Formato estándar: YYYY-MM-DD_Ruta
+// Ejemplo: 2021-12-08_3007-1
+// ===================================================
+// IMPORTANTE: Estas son COLUMNAS CALCULADAS, no MEDIDAS
+// Crear con: Click derecho en tabla → Nueva columna
+// ===================================================
+
+// ===================================================
+// TABLA: Canastas
+// ===================================================
+
+Clave = 
+VAR FechaTexto = IF(
+    ISBLANK('Canastas'[Fecha]), 
+    "", 
+    FORMAT('Canastas'[Fecha], "YYYY-MM-DD")
+)
+VAR RutaTexto = IF(
+    ISBLANK('Canastas'[Ruta]), 
+    "", 
+    TRIM('Canastas'[Ruta])
+)
+RETURN
+IF(
+    FechaTexto = "" || RutaTexto = "",
+    BLANK(),
+    FechaTexto & "_" & RutaTexto
+)
+
+// ===================================================
+// TABLA: Operativa_Ruta
+// ===================================================
+
+Clave = 
+VAR FechaTexto = IF(
+    ISBLANK('Operativa_Ruta'[Fecha]), 
+    "", 
+    FORMAT('Operativa_Ruta'[Fecha], "YYYY-MM-DD")
+)
+VAR RutaTexto = IF(
+    ISBLANK('Operativa_Ruta'[Ruta]), 
+    "", 
+    TRIM('Operativa_Ruta'[Ruta])
+)
+RETURN
+IF(
+    FechaTexto = "" || RutaTexto = "",
+    BLANK(),
+    FechaTexto & "_" & RutaTexto
+)
+
+// ===================================================
+// TABLA: Merma
+// ===================================================
+
+Clave = 
+VAR FechaTexto = IF(
+    ISBLANK('Merma'[Fecha]), 
+    "", 
+    FORMAT('Merma'[Fecha], "YYYY-MM-DD")
+)
+VAR RutaTexto = IF(
+    ISBLANK('Merma'[Ruta]), 
+    "", 
+    TRIM('Merma'[Ruta])
+)
+RETURN
+IF(
+    FechaTexto = "" || RutaTexto = "",
+    BLANK(),
+    FechaTexto & "_" & RutaTexto
+)
+
+// ===================================================
+// TABLA: Puntualidad
+// ===================================================
+
+Clave = 
+VAR FechaTexto = IF(
+    ISBLANK('Puntualidad'[Fecha]), 
+    "", 
+    FORMAT('Puntualidad'[Fecha], "YYYY-MM-DD")
+)
+VAR RutaTexto = IF(
+    ISBLANK('Puntualidad'[Ruta]), 
+    "", 
+    TRIM('Puntualidad'[Ruta])
+)
+RETURN
+IF(
+    FechaTexto = "" || RutaTexto = "",
+    BLANK(),
+    FechaTexto & "_" & RutaTexto
+)
+
+// ===================================================
+// TABLA: Incidencias
+// ===================================================
+
+Clave = 
+VAR FechaTexto = IF(
+    ISBLANK('Incidencias'[Fecha]), 
+    "", 
+    FORMAT('Incidencias'[Fecha], "YYYY-MM-DD")
+)
+VAR RutaTexto = IF(
+    ISBLANK('Incidencias'[Ruta]), 
+    "", 
+    TRIM('Incidencias'[Ruta])
+)
+RETURN
+IF(
+    FechaTexto = "" || RutaTexto = "",
+    BLANK(),
+    FechaTexto & "_" & RutaTexto
+)
+
+// ===================================================
+// TABLA: Datos_Consolidados (si usas el CSV consolidado)
+// ===================================================
+
+Clave = 
+VAR FechaTexto = IF(
+    ISBLANK('Datos_Consolidados'[Fecha]), 
+    "", 
+    FORMAT('Datos_Consolidados'[Fecha], "YYYY-MM-DD")
+)
+VAR RutaTexto = IF(
+    ISBLANK('Datos_Consolidados'[Ruta]), 
+    "", 
+    TRIM('Datos_Consolidados'[Ruta])
+)
+RETURN
+IF(
+    FechaTexto = "" || RutaTexto = "",
+    BLANK(),
+    FechaTexto & "_" & RutaTexto
+)

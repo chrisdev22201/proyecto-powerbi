@@ -1,0 +1,404 @@
+// ===================================================
+// TODAS LAS MEDIDAS DAX POR TABLA
+// RG TOLEDANO - Dashboard de KPIs
+// ===================================================
+
+// ===================================================
+// TABLA: Puntualidad
+// ===================================================
+
+// Promedio de Puntualidad (usando clasificación existente)
+Puntualidad % = 
+AVERAGE(Puntualidad[Clasificación Puntualidad])
+
+// Puntualidad formateada
+Puntualidad Display = 
+FORMAT([Puntualidad %], "0") & "%"
+
+// Conteo de registros puntuales
+Registros Puntuales = 
+COUNTROWS(FILTER(Puntualidad, Puntualidad[Cumple Puntualidad] = "Sí"))
+
+// Total de registros puntualidad
+Total Registros Puntualidad = 
+COUNTROWS(Puntualidad)
+
+// Tasa de cumplimiento puntualidad
+Tasa Cumplimiento Puntualidad = 
+DIVIDE([Registros Puntuales], [Total Registros Puntualidad], 0)
+
+// Promedio de minutos de retraso en llegada
+Promedio Min Retraso Llegada = 
+AVERAGE(Puntualidad[Min Retraso Llegada])
+
+// Total de retrasos
+Total Retrasos = 
+COUNTROWS(FILTER(Puntualidad, Puntualidad[Min Retraso Llegada] > 0))
+
+// Variación Puntualidad vs mes anterior
+Puntualidad Variacion = 
+VAR PuntualidadActual = [Puntualidad %]
+VAR PuntualidadAnterior = CALCULATE([Puntualidad %], PREVIOUSMONTH(Calendario[Fecha]))
+RETURN
+    PuntualidadActual - PuntualidadAnterior
+
+// Semáforo Puntualidad
+Semaforo Puntualidad = 
+SWITCH(
+    TRUE(),
+    [Puntualidad %] >= 90, "🟢",
+    [Puntualidad %] >= 80, "🟡",
+    "🔴"
+)
+
+
+// ===================================================
+// TABLA: Operativa_Ruta
+// ===================================================
+
+// EFECTIVIDAD COMERCIAL
+// Fórmula: (Entregas Completadas - Fallas Comerciales) / Entregas Programadas
+Efectividad Comercial = 
+DIVIDE(
+    SUM(Operativa_Ruta[Entregas Completadas]) - SUM(Operativa_Ruta[Fallas Comerciales]),
+    SUM(Operativa_Ruta[Entregas Programadas]),
+    0
+)
+
+// Formato porcentaje
+Efectividad Comercial % = 
+FORMAT([Efectividad Comercial], "0.0%")
+
+// EFECTIVIDAD OPERATIVA
+// Fórmula: (Entregas Completadas - Fallas PTL) / Entregas Programadas
+Efectividad Operativa = 
+DIVIDE(
+    SUM(Operativa_Ruta[Entregas Completadas]) - SUM(Operativa_Ruta[Fallas PTL]),
+    SUM(Operativa_Ruta[Entregas Programadas]),
+    0
+)
+
+// Formato porcentaje
+Efectividad Operativa % = 
+FORMAT([Efectividad Operativa], "0.0%")
+
+// EFECTIVIDAD GLOBAL
+Efectividad Global = 
+DIVIDE(
+    SUM(Operativa_Ruta[Entregas Completadas]),
+    SUM(Operativa_Ruta[Entregas Programadas]),
+    0
+)
+
+// TOTALES
+Total Entregas Programadas = 
+SUM(Operativa_Ruta[Entregas Programadas])
+
+Total Entregas Completadas = 
+SUM(Operativa_Ruta[Entregas Completadas])
+
+Total Fallas Totales = 
+SUM(Operativa_Ruta[Fallas Totales])
+
+Total Fallas PTL = 
+SUM(Operativa_Ruta[Fallas PTL])
+
+Total Fallas Comerciales = 
+SUM(Operativa_Ruta[Fallas Comerciales])
+
+// TASA DE FALLAS
+Tasa Fallas PTL = 
+DIVIDE([Total Fallas PTL], [Total Entregas Programadas], 0)
+
+Tasa Fallas Comerciales = 
+DIVIDE([Total Fallas Comerciales], [Total Entregas Programadas], 0)
+
+// PUNTUALIDAD SALIDA
+% Puntualidad Salida = 
+VAR HoraTexto = TRIM(Operativa_Ruta[Hora Salida Real])
+RETURN
+IF(
+    ISBLANK(HoraTexto) || HoraTexto = "",
+    BLANK(),
+    VAR PosicionDosPuntos = SEARCH(":", HoraTexto, 1, BLANK())
+    VAR Hora = VALUE(LEFT(HoraTexto, PosicionDosPuntos - 1))
+    VAR Minuto = VALUE(MID(HoraTexto, PosicionDosPuntos + 1, 2))
+    VAR HoraDecimal = (Hora + Minuto/60) / 24
+    RETURN
+    DIVIDE(
+        IF(
+            HoraDecimal <= 0.229167, 100,  // 5:30 AM o antes = 100%
+            IF(HoraDecimal <= 0.25, 90, 10)  // 6:00 AM o antes = 90%, después = 10%
+        ),
+        100
+    )
+)
+
+// Promedio de minutos de retraso en salida
+Promedio Min Retraso Salida = 
+AVERAGE(Operativa_Ruta[Min Retraso Salida])
+
+// INCIDENCIAS
+Total Incidencias Operativa = 
+COUNTROWS(
+    FILTER(Operativa_Ruta, Operativa_Ruta[Incidencias] = "SI")
+)
+
+Tasa Incidencias = 
+DIVIDE([Total Incidencias Operativa], [Total Entregas Programadas], 0)
+
+// VARIACIONES
+Efect Comercial Variacion = 
+VAR Actual = [Efectividad Comercial]
+VAR Anterior = CALCULATE([Efectividad Comercial], PREVIOUSMONTH(Calendario[Fecha]))
+RETURN
+    Actual - Anterior
+
+Efect Operativa Variacion = 
+VAR Actual = [Efectividad Operativa]
+VAR Anterior = CALCULATE([Efectividad Operativa], PREVIOUSMONTH(Calendario[Fecha]))
+RETURN
+    Actual - Anterior
+
+// SEMÁFOROS
+Semaforo Efect Comercial = 
+SWITCH(
+    TRUE(),
+    [Efectividad Comercial] >= 0.95, "🟢",
+    [Efectividad Comercial] >= 0.85, "🟡",
+    "🔴"
+)
+
+Semaforo Efect Operativa = 
+SWITCH(
+    TRUE(),
+    [Efectividad Operativa] >= 0.98, "🟢",
+    [Efectividad Operativa] >= 0.95, "🟡",
+    "🔴"
+)
+
+
+// ===================================================
+// TABLA: Merma
+// ===================================================
+
+// Promedio de merma
+Merma Promedio % = 
+AVERAGE(Merma[% Merma])
+
+// Merma formateada
+Merma Display = 
+FORMAT([Merma Promedio %], "0.00%")
+
+// TOTALES
+Total Kg Cargados = 
+SUM(Merma[Kg Cargados])
+
+Total Kg Devueltos = 
+SUM(Merma[Kg Devueltos])
+
+// Merma calculada manualmente
+Merma Calculada % = 
+DIVIDE([Total Kg Devueltos], [Total Kg Cargados], 0)
+
+// CONTEOS
+Observaciones Merma = 
+COUNTROWS(
+    FILTER(Merma, NOT(ISBLANK(Merma[Observación Merma])))
+)
+
+Total Registros Merma = 
+COUNTROWS(Merma)
+
+// VARIACIÓN
+Merma Variacion = 
+VAR Actual = [Merma Promedio %]
+VAR Anterior = CALCULATE([Merma Promedio %], PREVIOUSMONTH(Calendario[Fecha]))
+RETURN
+    Actual - Anterior
+
+// SEMÁFORO
+Semaforo Merma = 
+SWITCH(
+    TRUE(),
+    [Merma Promedio %] <= 0.02, "🟢",
+    [Merma Promedio %] <= 0.05, "🟡",
+    "🔴"
+)
+
+
+// ===================================================
+// TABLA: Canastas
+// ===================================================
+
+// Saldo Total de Cajas
+Canastas Saldo Total = 
+SUM(Canastas[Saldo de Cajas])
+
+// TOTALES
+Canastas Entregadas = 
+SUM(Canastas[Cajas Agrícolas Entregadas])
+
+Canastas Devueltas = 
+SUM(Canastas[Cajas Agrícolas Devueltas])
+
+Canastas Postura Entregadas = 
+SUM(Canastas[Cajas de Postura Entregadas])
+
+Canastas Postura Devueltas = 
+SUM(Canastas[Cajas de Postura Devueltas])
+
+Saldo Postura = 
+SUM(Canastas[Saldo de Cajas2])
+
+// TASAS
+Canastas Tasa Devolucion = 
+DIVIDE([Canastas Devueltas], [Canastas Entregadas], 0)
+
+Canastas Postura Tasa Devolucion = 
+DIVIDE([Canastas Postura Devueltas], [Canastas Postura Entregadas], 0)
+
+// CONTEOS
+Observaciones Canastas = 
+COUNTROWS(
+    FILTER(Canastas, NOT(ISBLANK(Canastas[Observación CA])))
+)
+
+Total Registros Canastas = 
+COUNTROWS(Canastas)
+
+// VARIACIÓN
+Canastas Saldo Variacion = 
+VAR Actual = [Canastas Saldo Total]
+VAR Anterior = CALCULATE([Canastas Saldo Total], PREVIOUSMONTH(Calendario[Fecha]))
+RETURN
+    Actual - Anterior
+
+// SEMÁFORO
+Semaforo Canastas = 
+SWITCH(
+    TRUE(),
+    [Canastas Saldo Total] <= 0, "🟢",
+    [Canastas Saldo Total] <= 100, "🟡",
+    "🔴"
+)
+
+
+// ===================================================
+// TABLA: Incidencias
+// ===================================================
+
+// Total Incidencias desde tabla detalle
+Total Incidencias Detalle = 
+COUNTROWS(Incidencias)
+
+// INCIDENCIAS POR GRAVEDAD
+Incidencias Graves = 
+COUNTROWS(
+    FILTER(Incidencias, 
+        Incidencias[Gravedad] = "Alta" || 
+        Incidencias[Gravedad] = "ALTA" ||
+        Incidencias[Gravedad] = "Grave"
+    )
+)
+
+Incidencias Medias = 
+COUNTROWS(
+    FILTER(Incidencias, 
+        Incidencias[Gravedad] = "Media" || 
+        Incidencias[Gravedad] = "MEDIA"
+    )
+)
+
+Incidencias Bajas = 
+COUNTROWS(
+    FILTER(Incidencias, 
+        Incidencias[Gravedad] = "Baja" || 
+        Incidencias[Gravedad] = "BAJA"
+    )
+)
+
+// TASA DE INCIDENCIAS GRAVES
+Tasa Incidencias Graves = 
+DIVIDE([Incidencias Graves], [Total Incidencias Detalle], 0)
+
+// INCIDENCIAS POR CATEGORÍA
+Incidencias EPP = 
+COUNTROWS(
+    FILTER(Incidencias, 
+        CONTAINSSTRING(Incidencias[Categoría], "EPP") ||
+        CONTAINSSTRING(Incidencias[Descripción], "EPP")
+    )
+)
+
+Incidencias Seguridad = 
+COUNTROWS(
+    FILTER(Incidencias, 
+        CONTAINSSTRING(Incidencias[Categoría], "Seguridad") ||
+        CONTAINSSTRING(Incidencias[Descripción], "Seguridad")
+    )
+)
+
+
+// ===================================================
+// TABLA: Calendario
+// ===================================================
+
+// Fecha actual (última fecha con datos)
+Fecha Actual = 
+MAX(Calendario[Fecha])
+
+// Año actual
+Año Actual = 
+YEAR([Fecha Actual])
+
+// Mes actual
+Mes Actual = 
+FORMAT([Fecha Actual], "MMMM")
+
+// Semana actual
+Semana Actual = 
+WEEKNUM([Fecha Actual])
+
+// Primer día del mes actual
+Primer Dia Mes = 
+EOMONTH([Fecha Actual], -1) + 1
+
+// Último día del mes actual
+Ultimo Dia Mes = 
+EOMONTH([Fecha Actual], 0)
+
+
+// ===================================================
+// MEDIDAS GLOBALES (Cualquier tabla)
+// ===================================================
+
+// Total de Rutas únicas
+Total Rutas = 
+DISTINCTCOUNT(Operativa_Ruta[Ruta])
+
+// Total de Choferes únicos
+Total Choferes = 
+DISTINCTCOUNT(Operativa_Ruta[Chofer])
+
+// Total de Coordinadores únicos
+Total Coordinadores = 
+DISTINCTCOUNT(Operativa_Ruta[Coordinador])
+
+// Promedio de entregas por ruta
+Promedio Entregas por Ruta = 
+DIVIDE([Total Entregas Completadas], [Total Rutas], 0)
+
+// Promedio de entregas por chofer
+Promedio Entregas por Chofer = 
+DIVIDE([Total Entregas Completadas], [Total Choferes], 0)
+
+// KPI Consolidado (Score general)
+KPI Score General = 
+VAR PuntualidadScore = IF([Puntualidad %] >= 90, 1, IF([Puntualidad %] >= 80, 0.5, 0))
+VAR EfectComercialScore = IF([Efectividad Comercial] >= 0.95, 1, IF([Efectividad Comercial] >= 0.85, 0.5, 0))
+VAR EfectOperativaScore = IF([Efectividad Operativa] >= 0.98, 1, IF([Efectividad Operativa] >= 0.95, 0.5, 0))
+VAR MermaScore = IF([Merma Promedio %] <= 0.02, 1, IF([Merma Promedio %] <= 0.05, 0.5, 0))
+VAR CanastasScore = IF([Canastas Saldo Total] <= 0, 1, IF([Canastas Saldo Total] <= 100, 0.5, 0))
+RETURN
+    (PuntualidadScore + EfectComercialScore + EfectOperativaScore + MermaScore + CanastasScore) / 5

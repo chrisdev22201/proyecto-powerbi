@@ -1,0 +1,148 @@
+// ===================================================
+// UNIFICAR TODAS LAS COLUMNAS CLAVE
+// Todas las tablas deben tener una columna llamada "Clave"
+// Formato estándar: YYYY-MM-DD_Ruta
+// Ejemplo: 2021-12-08_3007-1
+// ===================================================
+// IMPORTANTE: 
+// 1. Elimina las columnas Clave1, Clave2, Clave3, Clave4, Clave5
+// 2. Crea una nueva columna "Clave" en cada tabla con esta fórmula
+// ===================================================
+
+// ===================================================
+// TABLA: Bitacora-Operativa
+// (Reemplaza Clave1)
+// ===================================================
+
+Clave = 
+VAR FechaTexto = IF(
+    ISBLANK('Bitacora-Operativa'[Fecha]), 
+    "", 
+    FORMAT('Bitacora-Operativa'[Fecha], "YYYY-MM-DD")
+)
+VAR RutaTexto = IF(
+    ISBLANK('Bitacora-Operativa'[Ruta]), 
+    "", 
+    TRIM('Bitacora-Operativa'[Ruta])
+)
+RETURN
+IF(
+    FechaTexto = "" || RutaTexto = "",
+    BLANK(),
+    FechaTexto & "_" & RutaTexto
+)
+
+// ===================================================
+// TABLA: Canastas
+// (Reemplaza Clave5)
+// ===================================================
+
+Clave = 
+VAR FechaTexto = IF(
+    ISBLANK('Canastas'[Fecha]), 
+    "", 
+    FORMAT('Canastas'[Fecha], "YYYY-MM-DD")
+)
+VAR RutaTexto = IF(
+    ISBLANK('Canastas'[Ruta]), 
+    "", 
+    TRIM('Canastas'[Ruta])
+)
+RETURN
+IF(
+    FechaTexto = "" || RutaTexto = "",
+    BLANK(),
+    FechaTexto & "_" & RutaTexto
+)
+
+// ===================================================
+// TABLA: DimFechaRuta
+// (Reemplaza ClaveFechaRuta)
+// ===================================================
+
+Clave = 
+VAR FechaTexto = IF(
+    ISBLANK('DimFechaRuta'[Fecha]), 
+    "", 
+    FORMAT('DimFechaRuta'[Fecha], "YYYY-MM-DD")
+)
+VAR RutaTexto = IF(
+    ISBLANK('DimFechaRuta'[Ruta]), 
+    "", 
+    TRIM('DimFechaRuta'[Ruta])
+)
+RETURN
+IF(
+    FechaTexto = "" || RutaTexto = "",
+    BLANK(),
+    FechaTexto & "_" & RutaTexto
+)
+
+// ===================================================
+// TABLA: Merma
+// (Reemplaza Clave2)
+// ===================================================
+
+Clave = 
+VAR FechaTexto = IF(
+    ISBLANK('Merma'[Fecha]), 
+    "", 
+    FORMAT('Merma'[Fecha], "YYYY-MM-DD")
+)
+VAR RutaTexto = IF(
+    ISBLANK('Merma'[Ruta]), 
+    "", 
+    TRIM('Merma'[Ruta])
+)
+RETURN
+IF(
+    FechaTexto = "" || RutaTexto = "",
+    BLANK(),
+    FechaTexto & "_" & RutaTexto
+)
+
+// ===================================================
+// TABLA: Operativa-Ruta
+// (Reemplaza Clave3)
+// ===================================================
+
+Clave = 
+VAR FechaTexto = IF(
+    ISBLANK('Operativa-Ruta'[Fecha]), 
+    "", 
+    FORMAT('Operativa-Ruta'[Fecha], "YYYY-MM-DD")
+)
+VAR RutaTexto = IF(
+    ISBLANK('Operativa-Ruta'[Ruta]), 
+    "", 
+    TRIM('Operativa-Ruta'[Ruta])
+)
+RETURN
+IF(
+    FechaTexto = "" || RutaTexto = "",
+    BLANK(),
+    FechaTexto & "_" & RutaTexto
+)
+
+// ===================================================
+// TABLA: Puntualidad-Tripulación
+// (Reemplaza Clave4)
+// ===================================================
+
+Clave = 
+VAR FechaTexto = IF(
+    ISBLANK('Puntualidad-Tripulación'[Fecha]), 
+    "", 
+    FORMAT('Puntualidad-Tripulación'[Fecha], "YYYY-MM-DD")
+)
+VAR RutaTexto = IF(
+    ISBLANK('Puntualidad-Tripulación'[Ruta]), 
+    "", 
+    TRIM('Puntualidad-Tripulación'[Ruta])
+)
+RETURN
+IF(
+    FechaTexto = "" || RutaTexto = "",
+    BLANK(),
+    FechaTexto & "_" & RutaTexto
+)

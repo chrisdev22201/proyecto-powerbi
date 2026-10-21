@@ -1,0 +1,41 @@
+{
+    "name": "RG_Toledano_Medidas",
+    "compatibilityLevel": 1567,
+    "model": {
+        "culture": "es-MX",
+        "tables": [],
+        "relationships": [],
+        "expressions": [
+            {
+                "name": "Puntualidad %",
+                "kind": "m",
+                "expression": "AVERAGE(Puntualidad[Clasificación Puntualidad])"
+            },
+            {
+                "name": "Efectividad Comercial",
+                "kind": "m",
+                "expression": "DIVIDE(SUM(Operativa_Ruta[Entregas Completadas]) - SUM(Operativa_Ruta[Fallas Comerciales]), SUM(Operativa_Ruta[Entregas Programadas]), 0)"
+            },
+            {
+                "name": "Efectividad Operativa",
+                "kind": "m",
+                "expression": "DIVIDE(SUM(Operativa_Ruta[Entregas Completadas]) - SUM(Operativa_Ruta[Fallas PTL]), SUM(Operativa_Ruta[Entregas Programadas]), 0)"
+            },
+            {
+                "name": "Merma Promedio",
+                "kind": "m",
+                "expression": "AVERAGE(Merma[% Merma])"
+            },
+            {
+                "name": "Canastas Saldo",
+                "kind": "m",
+                "expression": "SUM(Canastas[Saldo de Cajas])"
+            },
+            {
+                "name": "Total Incidencias",
+                "kind": "m",
+                "expression": "COUNTROWS(FILTER(Operativa_Ruta, Operativa_Ruta[Incidencias] = \"SI\"))"
+            }
+        ]
+    }
+}

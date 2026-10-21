@@ -1,0 +1,100 @@
+{
+  "name": "RG_Toledano_KPIs",
+  "tables": [
+    {
+      "name": "Puntualidad",
+      "source": "datos_powerbi/Puntualidad.csv",
+      "columns": [
+        "Fecha", "Año", "Mes", "Semana", "Quincena", "Coordinador", 
+        "Turno", "Ruta", "Chofer", "Ayudante", "Hora Llegada Real",
+        "Clasificación Puntualidad", "Cumple Puntualidad"
+      ]
+    },
+    {
+      "name": "Operativa_Ruta",
+      "source": "datos_powerbi/Operativa_Ruta.csv",
+      "columns": [
+        "Fecha", "Año", "Mes", "Semana", "Quincena", "Coordinador",
+        "Turno", "Ruta", "Chofer", "Ayudante", "Entregas Programadas",
+        "Entregas Completadas", "Fallas PTL", "Fallas Comerciales", "Incidencias"
+      ]
+    },
+    {
+      "name": "Merma",
+      "source": "datos_powerbi/Merma.csv",
+      "columns": [
+        "Fecha", "Año", "Mes", "Semana", "Quincena", "Coordinador",
+        "Turno", "Ruta", "Chofer", "Kg Cargados", "Kg Devueltos", "% Merma"
+      ]
+    },
+    {
+      "name": "Canastas",
+      "source": "datos_powerbi/Canastas.csv",
+      "columns": [
+        "Fecha", "Año", "Mes", "Semana", "Quincena", "Coordinador",
+        "Turno", "Ruta", "Cajas Agrícolas Entregadas", "Cajas Agrícolas Devueltas", "Saldo de Cajas"
+      ]
+    },
+    {
+      "name": "Incidencias",
+      "source": "datos_powerbi/Incidencias.csv",
+      "columns": [
+        "Fecha", "Año", "Mes", "Semana", "Coordinador", "Ruta",
+        "Chofer", "Categoría", "Descripción", "Gravedad"
+      ]
+    },
+    {
+      "name": "Calendario",
+      "source": "datos_powerbi/Calendario.csv",
+      "columns": [
+        "Fecha", "Año", "Mes", "MesNum", "Semana", "Quincena", "DiaSemana"
+      ],
+      "isDateTable": true
+    }
+  ],
+  "relationships": [
+    {"from": "Puntualidad.Fecha", "to": "Calendario.Fecha"},
+    {"from": "Operativa_Ruta.Fecha", "to": "Calendario.Fecha"},
+    {"from": "Merma.Fecha", "to": "Calendario.Fecha"},
+    {"from": "Canastas.Fecha", "to": "Calendario.Fecha"},
+    {"from": "Incidencias.Fecha", "to": "Calendario.Fecha"}
+  ],
+  "kpis": [
+    {
+      "name": "Puntualidad %",
+      "formula": "AVERAGE(Puntualidad[Clasificación Puntualidad])",
+      "targetValue": 90,
+      "color": "#0078D4"
+    },
+    {
+      "name": "Efectividad Comercial",
+      "formula": "DIVIDE(SUM(Operativa_Ruta[Entregas Completadas]) - SUM(Operativa_Ruta[Fallas Comerciales]), SUM(Operativa_Ruta[Entregas Programadas]), 0)",
+      "targetValue": 0.95,
+      "color": "#107C10"
+    },
+    {
+      "name": "Efectividad Operativa",
+      "formula": "DIVIDE(SUM(Operativa_Ruta[Entregas Completadas]) - SUM(Operativa_Ruta[Fallas PTL]), SUM(Operativa_Ruta[Entregas Programadas]), 0)",
+      "targetValue": 0.98,
+      "color": "#107C10"
+    },
+    {
+      "name": "Merma Promedio %",
+      "formula": "AVERAGE(Merma[% Merma])",
+      "targetValue": 0.02,
+      "color": "#FF8C00"
+    },
+    {
+      "name": "Canastas Saldo",
+      "formula": "SUM(Canastas[Saldo de Cajas])",
+      "targetValue": 0,
+      "color": "#5C2D91"
+    },
+    {
+      "name": "Total Incidencias",
+      "formula": "COUNTROWS(FILTER(Operativa_Ruta, Operativa_Ruta[Incidencias] = \"SI\"))",
+      "targetValue": 0,
+      "color": "#D83B01"
+    }
+  ]
+}
